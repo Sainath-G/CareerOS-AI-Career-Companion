@@ -344,17 +344,76 @@ async function startServer() {
   const isLikelyPollinationsKey = (key: string): boolean =>
     key.startsWith('sk_') || key.startsWith('pk_');
 
-  const decodeHtmlEntities = (str: string): string =>
+  const decodeEntitiesOnce = (str: string): string =>
     str
-      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&nbsp;/g, ' ')
+      .replace(/&#(\d+);/g, (_m, dec) => {
+        const cp = Number.parseInt(dec, 10);
+        if (!Number.isFinite(cp) || cp < 0x20 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
+          return ' ';
+        }
+        return String.fromCodePoint(cp);
+      })
+      .replace(/&#x([0-9a-fA-F]+);/gi, (_m, hex) => {
+        const cp = Number.parseInt(hex, 16);
+        if (!Number.isFinite(cp) || cp < 0x20 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
+          return ' ';
+        }
+        return String.fromCodePoint(cp);
+      })
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&quot;/gi, '"')
+      .replace(/&apos;/gi, "'")
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&mdash;/gi, '—')
+      .replace(/&ndash;/gi, '–')
+      .replace(/&hellip;/gi, '…')
+      .replace(/&lsquo;|&rsquo;/gi, "'")
+      .replace(/&ldquo;|&rdquo;/gi, '"')
+      .replace(/&amp;/gi, '&');
+
+  const unwrapAndDecodeHtml = (raw: string): string => {
+    if (typeof raw !== 'string' || !raw) return '';
+    let current = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+    for (let pass = 0; pass < 3; pass++) {
+      const next = decodeEntitiesOnce(current);
+      if (next === current) break;
+      current = next;
+    }
+    return current;
+  };
+
+  const extractFirstHrefFromHtml = (raw: string): string | undefined => {
+    const decoded = unwrapAndDecodeHtml(raw);
+    const match = decoded.match(/<a\b[^>]*\bhref\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))/i);
+    const candidate = (match?.[1] || match?.[2] || match?.[3] || '').trim();
+    return candidate && isSafeHttpUrl(candidate) ? candidate : undefined;
+  };
+
+  const extractPlainTextFromHtml = (raw: string): string => {
+    if (typeof raw !== 'string' || !raw) return '';
+    let current = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+    for (let pass = 0; pass < 3; pass++) {
+      const decoded = decodeEntitiesOnce(current);
+      const stripped = decoded
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<!--[\s\S]*?-->/g, ' ')
+        .replace(/<[^>]*>/g, ' ');
+      if (stripped === current) break;
+      current = stripped;
+    }
+    return current
+      .replace(/<\s*\/?[a-zA-Z!][^>]*$/g, ' ')
+      .replace(/[<>]/g, ' ')
       .replace(/\s+/g, ' ')
+      .trim();
+  };
+
+  const normalizeForComparison = (str: string): string =>
+    str
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0900-\u0d7f]+/g, ' ')
       .trim();
 
   const GOOGLE_NEWS_LOCALE: Record<string, { hl: string; gl: string; ceid: string }> = {
@@ -406,10 +465,13 @@ async function startServer() {
         const rawSource = block.match(/<source[^>]*>([\s\S]*?)<\/source>/i)?.[1] || '';
         const rawDesc = block.match(/<description>([\s\S]*?)<\/description>/i)?.[1] || '';
 
-        const cleanTitle = decodeHtmlEntities(rawTitle);
-        const link = decodeHtmlEntities(rawLink);
-        const sourceName = decodeHtmlEntities(rawSource) || 'Google News';
-        const cleanDesc = decodeHtmlEntities(rawDesc);
+        const cleanTitle = extractPlainTextFromHtml(rawTitle);
+        const decodedLink = unwrapAndDecodeHtml(rawLink).trim();
+        const fallbackHref = extractFirstHrefFromHtml(rawDesc);
+        const sourceName = extractPlainTextFromHtml(rawSource) || 'Google News';
+        const decodedDescHtml = unwrapAndDecodeHtml(rawDesc);
+        const isMultiLinkList = /<ol\b|<ul\b|<li\b/i.test(decodedDescHtml);
+        const cleanDesc = extractPlainTextFromHtml(rawDesc);
 
         let dateLabel = 'Live News';
         if (rawPubDate) {
@@ -419,8 +481,35 @@ async function startServer() {
           }
         }
 
-        const safeLink = isSafeHttpUrl(link) ? link : undefined;
+        const safeLink = isSafeHttpUrl(decodedLink) ? decodedLink : fallbackHref;
         if (!cleanTitle) continue;
+
+        const normTitle = normalizeForComparison(cleanTitle);
+        const normSource = normalizeForComparison(sourceName);
+        const titleWithoutSource = normSource && normTitle.endsWith(normSource)
+          ? normTitle.slice(0, normTitle.length - normSource.length).trim()
+          : normTitle;
+        const normDesc = normalizeForComparison(cleanDesc);
+        const descWithoutSource = normSource && normDesc.endsWith(normSource)
+          ? normDesc.slice(0, normDesc.length - normSource.length).trim()
+          : normDesc;
+
+        const isDuplicateOrNoisy =
+          !cleanDesc ||
+          cleanDesc.length < 24 ||
+          isMultiLinkList ||
+          /https?:\/\/\S+/i.test(cleanDesc) ||
+          normDesc === normTitle ||
+          descWithoutSource === titleWithoutSource ||
+          (titleWithoutSource.length > 12 && normDesc.startsWith(titleWithoutSource));
+
+        const cleanSummary = isDuplicateOrNoisy
+          ? dateLabel !== 'Live News'
+            ? `Published by ${sourceName} on ${dateLabel}. Open the verified source link below to read the full article and official details.`
+            : `Published by ${sourceName}. Open the verified source link below to read the full article and official details.`
+          : cleanDesc.length > 260
+          ? `${cleanDesc.slice(0, 257).trimEnd()}…`
+          : cleanDesc;
 
         parsed.push({
           id: `gnews-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
@@ -428,10 +517,7 @@ async function startServer() {
           category: fallbackCategory,
           sourceName,
           statusNote: `Live · ${dateLabel}`,
-          summary:
-            cleanDesc && cleanDesc.toLowerCase() !== cleanTitle.toLowerCase()
-              ? cleanDesc.slice(0, 260)
-              : `Live update published by ${sourceName}. Open the verified source link to read the full announcement and application details.`,
+          summary: cleanSummary,
           details: `Source: ${sourceName} · Published: ${dateLabel} · Retrieved live via Google News`,
           url: safeLink,
         });
@@ -478,16 +564,23 @@ async function startServer() {
             dt && !Number.isNaN(dt.getTime())
               ? dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
               : 'Active';
+          const cleanJobTitle = extractPlainTextFromHtml(j.title || '');
+          const cleanCompany = extractPlainTextFromHtml(j.company_name || '') || 'Hiring Company';
+          const cleanCategory = extractPlainTextFromHtml(j.category || '') || 'Tech & Engineering';
+          const cleanLocation = extractPlainTextFromHtml(j.candidate_required_location || '') || 'Remote / Global';
+          const cleanSalary = extractPlainTextFromHtml(j.salary || '');
+          const cleanJobType = extractPlainTextFromHtml((j.job_type || '').replace(/_/g, ' ')) || 'role';
+
           return {
             id: `remotive-${j.id || idx}-${Date.now()}`,
-            title: `${j.title} — ${j.company_name || 'Hiring Company'}`,
+            title: `${cleanJobTitle} — ${cleanCompany}`,
             category: 'Private Jobs',
-            sourceName: `${j.company_name || 'Remotive'} · Live Job Board`,
+            sourceName: `${cleanCompany} · Live Job Board`,
             statusNote: `Open · ${dateStr}`,
-            summary: `Active ${j.job_type ? j.job_type.replace(/_/g, ' ') : 'role'} in ${j.category || 'Tech & Engineering'} (${j.candidate_required_location || 'Remote / Global'}).`,
+            summary: `Active ${cleanJobType} in ${cleanCategory} (${cleanLocation}).`,
             details: [
-              j.candidate_required_location ? `Location: ${j.candidate_required_location}` : null,
-              j.salary ? `Compensation: ${j.salary}` : null,
+              cleanLocation ? `Location: ${cleanLocation}` : null,
+              cleanSalary ? `Compensation: ${cleanSalary}` : null,
               `Posted: ${dateStr}`,
             ]
               .filter(Boolean)
@@ -522,14 +615,16 @@ async function startServer() {
       };
       const results = data.query?.search ?? [];
       return results.map((r) => {
+        const cleanTitle = extractPlainTextFromHtml(r.title);
+        const cleanSnippet = extractPlainTextFromHtml(r.snippet);
         const wikiUrl = `https://${wikiLang}.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g, '_'))}`;
         return {
           id: `wiki-${r.pageid}-${Date.now()}`,
-          title: `${r.title} — Wikipedia Reference`,
+          title: `${cleanTitle} — Wikipedia Reference`,
           category: 'Wikipedia & Research',
           sourceName: `Wikipedia (${wikiLang.toUpperCase()})`,
           statusNote: 'Live Encyclopedia',
-          summary: decodeHtmlEntities(r.snippet) + '...',
+          summary: cleanSnippet ? `${cleanSnippet}…` : `Live Wikipedia reference article on ${cleanTitle}.`,
           details: 'Direct live reference article from Wikipedia to explore background concepts and history.',
           url: wikiUrl,
         };

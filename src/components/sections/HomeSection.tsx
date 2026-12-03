@@ -30,6 +30,7 @@ import {
 } from '../../types/career';
 import { ProgressRing } from '../ui/ProgressRing';
 import { toSafeHttpUrl } from '../../utils/url';
+import { toCleanPlainText } from '../../utils/text';
 import { getLiveCategoryLabel, getSectionLabel, t } from '../../utils/i18n';
 
 interface HomeSectionProps {
@@ -199,9 +200,9 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
     state.skills.length > 0;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start section-enter">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start section-enter min-w-0">
       {/* Main Activity Feed Column */}
-      <div className="lg:col-span-8 space-y-5">
+      <div className="lg:col-span-8 min-w-0 space-y-5">
         {/* Glass Live Internet Feed vs Community Feed Switcher */}
         <div className="surface-card rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
           <button
@@ -233,7 +234,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
 
         {/* LIVE INTERNET FEED */}
         {feedMode === 'live' && (
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0">
             {/* Windows Glass Live Pull Control Surface */}
             <section className="surface-card-gold rounded-3xl p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -356,9 +357,9 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
 
             {/* Windows Glass Live Information Slider */}
             {!liveLoading && liveFeed && liveFeed.items.length > 0 && (
-              <section className="space-y-3">
+              <section className="space-y-3 min-w-0">
                 <div className="flex items-center justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="font-display text-sm sm:text-base font-bold text-[var(--text-primary)]">
                       {t(lang, 'home.liveSliderTitle')}
                     </h2>
@@ -384,28 +385,34 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                   </div>
                 </div>
 
-                <div ref={sliderRef} className="glass-slider-track">
+                <div ref={sliderRef} className="glass-slider-track max-w-full min-w-0">
                   {liveFeed.items.slice(0, 6).map((item) => {
                     const safeUrl = toSafeHttpUrl(item.url);
+                    const cleanCategory = toCleanPlainText(item.category);
+                    const cleanSource = toCleanPlainText(item.sourceName);
+                    const cleanTitle = toCleanPlainText(item.title);
+                    const cleanSummary = toCleanPlainText(item.summary);
                     return (
                       <article
                         key={`slide-${item.id}`}
-                        className="glass-slider-card rounded-2xl p-4 w-[275px] sm:w-[300px] shrink-0 flex flex-col justify-between gap-3"
+                        className="glass-slider-card rounded-2xl p-4 w-[275px] sm:w-[300px] shrink-0 flex flex-col justify-between gap-3 overflow-hidden"
                       >
-                        <div className="space-y-2">
+                        <div className="space-y-2 min-w-0">
                           <div className="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5 truncate">
                             <span className="font-semibold text-[var(--gold-accent)] truncate">
-                              {item.category}
+                              {cleanCategory}
                             </span>
                             <span aria-hidden="true">·</span>
-                            <span className="truncate">{item.sourceName}</span>
+                            <span className="truncate">{cleanSource}</span>
                           </div>
-                          <h3 className="font-display text-sm font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
-                            {item.title}
+                          <h3 className="font-display text-sm font-bold text-[var(--text-primary)] line-clamp-2 leading-snug break-words">
+                            {cleanTitle}
                           </h3>
-                          <p className="text-xs text-[var(--text-secondary)] line-clamp-3 leading-relaxed">
-                            {item.summary}
-                          </p>
+                          {cleanSummary && (
+                            <p className="text-xs text-[var(--text-secondary)] line-clamp-3 leading-relaxed break-words">
+                              {cleanSummary}
+                            </p>
+                          )}
                         </div>
 
                         <div className="pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
@@ -413,7 +420,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                             type="button"
                             onClick={() =>
                               onAskAuraAboutItem(
-                                `Explain this live program in detail and tell me how to prepare or apply: "${item.title}" (${item.sourceName}).`
+                                `Explain this live program in detail and tell me how to prepare or apply: "${cleanTitle}" (${cleanSource}).`
                               )
                             }
                             className="btn-tap glass-option px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1 cursor-pointer"
@@ -443,34 +450,42 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
 
             {/* Full Live Results Stream */}
             {!liveLoading && liveFeed && liveFeed.items.length > 0 && (
-              <div className="space-y-4">
+              <div className="space-y-4 min-w-0">
                 {liveFeed.items.map((item) => {
                   const safeUrl = toSafeHttpUrl(item.url);
+                  const cleanCategory = toCleanPlainText(item.category);
+                  const cleanSource = toCleanPlainText(item.sourceName);
+                  const cleanStatus = toCleanPlainText(item.statusNote);
+                  const cleanTitle = toCleanPlainText(item.title);
+                  const cleanSummary = toCleanPlainText(item.summary);
+                  const cleanDetails = toCleanPlainText(item.details);
                   return (
-                    <article key={item.id} className="surface-card rounded-2xl p-5 space-y-3">
+                    <article key={item.id} className="surface-card rounded-2xl p-5 space-y-3 min-w-0 overflow-hidden">
                       <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
                         <span className="font-semibold text-[var(--gold-accent)]">
-                          {item.category}
+                          {cleanCategory}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span className="font-medium text-[var(--text-primary)]">
-                          {item.sourceName}
+                          {cleanSource}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span>{item.statusNote}</span>
+                        <span>{cleanStatus}</span>
                       </div>
 
-                      <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)] leading-snug">
-                        {item.title}
+                      <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)] leading-snug break-words">
+                        {cleanTitle}
                       </h2>
 
-                      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                        {item.summary}
-                      </p>
+                      {cleanSummary && (
+                        <p className="text-sm text-[var(--text-secondary)] leading-relaxed break-words">
+                          {cleanSummary}
+                        </p>
+                      )}
 
-                      {item.details && (
-                        <div className="glass-option p-3 rounded-xl text-xs text-[var(--text-secondary)] leading-relaxed">
-                          {item.details}
+                      {cleanDetails && (
+                        <div className="glass-option p-3 rounded-xl text-xs text-[var(--text-secondary)] leading-relaxed break-words">
+                          {cleanDetails}
                         </div>
                       )}
 
@@ -479,7 +494,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                           type="button"
                           onClick={() =>
                             onAskAuraAboutItem(
-                              `Explain this live program in detail and tell me how to prepare or apply: "${item.title}" (${item.sourceName}).`
+                              `Explain this live program in detail and tell me how to prepare or apply: "${cleanTitle}" (${cleanSource}).`
                             )
                           }
                           className="btn-tap glass-option inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-[var(--text-primary)] cursor-pointer"
@@ -506,7 +521,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
 
                 {/* Verified Grounded Source Links Box */}
                 {liveFeed.sources.length > 0 && (
-                  <section className="surface-card rounded-2xl p-5 space-y-2.5">
+                  <section className="surface-card rounded-2xl p-5 space-y-2.5 min-w-0 overflow-hidden">
                     <h3 className="font-display text-xs font-bold text-[var(--text-muted)]">
                       {t(lang, 'home.verifiedSources')}
                     </h3>
@@ -520,9 +535,9 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                             href={safe}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="glass-option p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs text-[var(--text-primary)]"
+                            className="glass-option p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs text-[var(--text-primary)] min-w-0"
                           >
-                            <span className="truncate">{src.title}</span>
+                            <span className="truncate">{toCleanPlainText(src.title)}</span>
                             <ArrowUpRight className="w-3.5 h-3.5 text-[var(--gold-accent)] shrink-0" />
                           </a>
                         );
@@ -791,7 +806,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
       </div>
 
       {/* Right Career Clarity Rail */}
-      <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+      <aside className="lg:col-span-4 min-w-0 space-y-5 lg:sticky lg:top-20">
         {/* Progress Card — shown strictly only after the user records real progress */}
         {hasUserProgress ? (
           <section className="surface-card rounded-2xl p-5 space-y-4">

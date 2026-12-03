@@ -802,7 +802,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
+    <div className="min-h-screen w-full overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
       {/* Desktop Sidebar & Mobile Drawer */}
       <Sidebar
         activeSection={activeSection}
@@ -825,8 +825,8 @@ export default function App() {
           onMarkAllRead={handleMarkAllRead}
         />
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24">
-          <div className="max-w-6xl mx-auto">
+        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24">
+          <div className="max-w-6xl mx-auto min-w-0">
             {activeSection === 'home' && (
               <HomeSection
                 state={state}
