@@ -148,6 +148,11 @@ export default function App() {
     }
   }, [state.theme]);
 
+  // Keep the page language in sync for screen readers and browser translation
+  useEffect(() => {
+    document.documentElement.lang = state.language;
+  }, [state.language]);
+
   // Persist UI preferences globally and workspace progress per signed-in user
   useEffect(() => {
     try {

@@ -25,7 +25,7 @@ export async function askAuraAI(params: {
   };
 
   const offline = (): AuraChatResult => ({
-    text: offlineAuraReply(params.message, userContext),
+    text: offlineAuraReply(params.message, userContext, params.state.language),
     sources: [],
     offline: true,
   });

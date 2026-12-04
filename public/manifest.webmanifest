@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "CareerOS – AI Career Companion",
+  "short_name": "CareerOS",
+  "description": "Free AI career companion for students and young people to discover career paths, follow roadmaps, build skills, create projects and find opportunities.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#07070a",
+  "background_color": "#07070a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

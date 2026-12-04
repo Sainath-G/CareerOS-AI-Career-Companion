@@ -33,6 +33,39 @@ interface SessionRecord {
 const usersById = new Map<string, StoredUser>();
 const sessionsByToken = new Map<string, SessionRecord>();
 
+// Simple file persistence for registered accounts (guests are never saved).
+// Set DATA_DIR to a persistent disk/volume in production. On hosts with an
+// ephemeral filesystem the file can still be lost on redeploy.
+const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), 'data');
+const USERS_FILE = path.join(DATA_DIR, 'users.json');
+
+function loadUsersFromDisk(): void {
+  try {
+    if (!fs.existsSync(USERS_FILE)) return;
+    const raw = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8')) as StoredUser[];
+    if (!Array.isArray(raw)) return;
+    for (const u of raw) {
+      if (u && typeof u.id === 'string' && !u.isGuest) usersById.set(u.id, u);
+    }
+  } catch (err) {
+    console.warn('Could not load saved accounts:', err instanceof Error ? err.message : err);
+  }
+}
+
+function saveUsersToDisk(): void {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const registered = Array.from(usersById.values()).filter((u) => !u.isGuest);
+    const tmp = `${USERS_FILE}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(registered, null, 2), { mode: 0o600 });
+    fs.renameSync(tmp, USERS_FILE);
+  } catch (err) {
+    console.warn('Could not save accounts:', err instanceof Error ? err.message : err);
+  }
+}
+
+loadUsersFromDisk();
+
 function hashPassword(password: string, salt: string): string {
   return crypto.scryptSync(password, salt, 64).toString('hex');
 }
@@ -119,6 +152,41 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
+  // Basic hardening: security headers and a small in-memory rate limiter
+  // (protects the AI key from abuse; limits are generous for normal use).
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
+  const rateHits = new Map<string, { count: number; resetAt: number }>();
+  const rateLimit =
+    (max: number, windowMs: number) => (req: Request, res: Response, next: NextFunction) => {
+      const now = Date.now();
+      if (rateHits.size > 5000) {
+        for (const [k, v] of rateHits) if (v.resetAt < now) rateHits.delete(k);
+      }
+      const key = `${req.ip}:${req.baseUrl}`;
+      const entry = rateHits.get(key);
+      if (!entry || entry.resetAt < now) {
+        rateHits.set(key, { count: 1, resetAt: now + windowMs });
+        next();
+        return;
+      }
+      entry.count += 1;
+      if (entry.count > max) {
+        res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
+        return;
+      }
+      next();
+    };
+  app.use('/api/auth', rateLimit(60, 60_000));
+  app.use('/api/aura', rateLimit(30, 60_000));
+  app.use('/api/feed', rateLimit(30, 60_000));
+
   // Health check
   app.get('/api/health', (_req, res) => {
     res.json({
@@ -175,6 +243,7 @@ async function startServer() {
     };
 
     usersById.set(user.id, user);
+    saveUsersToDisk();
     const token = createSessionToken(user.id);
     res.status(201).json({ token, user: sanitizeUser(user) });
   });
@@ -252,6 +321,7 @@ async function startServer() {
     if (typeof contactNumber === 'string') {
       user.contactNumber = contactNumber.trim().slice(0, 24);
     }
+    if (!user.isGuest) saveUsersToDisk();
     res.json({ user: sanitizeUser(user) });
   });
 
@@ -278,6 +348,7 @@ async function startServer() {
     const nextSalt = crypto.randomBytes(16).toString('hex');
     user.salt = nextSalt;
     user.passwordHash = hashPassword(newPassword, nextSalt);
+    saveUsersToDisk();
     res.json({ ok: true, message: 'Password updated successfully.' });
   });
 
