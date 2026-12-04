@@ -3,19 +3,110 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)" />
     <title>CareerOS – AI Career Companion</title>
-    <meta name="description" content="Premium black-and-gold AI career companion for engineering students to discover career paths, track roadmaps, build skills, manage projects, and find opportunities." />
+    <meta
+      name="description"
+      content="Free AI career companion for students and young people to discover career paths, follow roadmaps, build skills, create projects and find opportunities. No sign-up needed."
+    />
     <meta property="og:title" content="CareerOS – AI Career Companion" />
-    <meta property="og:description" content="Discover careers, build skills, track roadmaps, create projects, and find opportunities with AURA." />
+    <meta
+      property="og:description"
+      content="Discover careers, build skills, track roadmaps, create projects, and find opportunities with AURA."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CareerOS – AI Career Companion" />
+    <meta
+      name="twitter:description"
+      content="Discover careers, build skills, track roadmaps, create projects, and find opportunities with AURA."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .boot-shell {
+        font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 32px 20px;
+        line-height: 1.6;
+        color: #faf6ee;
+        background: #07070a;
+        min-height: 100vh;
+      }
+      .boot-shell h1 {
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        color: #f5b82e;
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin: 0 0 12px;
+      }
+      .boot-shell h2 {
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        color: #fcd34d;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 22px 0 8px;
+      }
+      .boot-shell p,
+      .boot-shell li {
+        color: #d7d3cb;
+        font-size: 0.95rem;
+      }
+      .boot-shell ul {
+        padding-left: 20px;
+        margin: 8px 0 16px;
+      }
+      .boot-shell .boot-status {
+        color: #9e978c;
+        font-size: 0.875rem;
+        margin-top: 16px;
+      }
+    </style>
   </head>
   <body class="antialiased selection:bg-[#F5B82E]/30 selection:text-[#FDE68A]">
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown to search engines, link previews, and before JavaScript finishes loading.
+           React replaces this content immediately on mount. -->
+      <main class="boot-shell">
+        <h1>CareerOS – AI Career Companion</h1>
+        <p>
+          <strong>Problem:</strong> Many students and young people do not know which career to
+          choose, what to learn first, or where to find free opportunities.
+        </p>
+        <p>
+          <strong>Solution:</strong> CareerOS is a free, mobile-friendly AI companion. Its
+          assistant, AURA, provides a personal roadmap, skill plan, project ideas, and opportunity
+          guidance in simple language.
+        </p>
+        <h2>What you can do</h2>
+        <ul>
+          <li>Discover careers that fit your interests</li>
+          <li>Follow a step-by-step roadmap and track your progress</li>
+          <li>Learn with free resources and build projects for your portfolio</li>
+          <li>Find internships, scholarships, hackathons, and jobs from official portals</li>
+          <li>Ask AURA anything about your career in English, Hindi, Telugu, Tamil, Spanish, French, or German</li>
+        </ul>
+        <h2>Try it now</h2>
+        <p>
+          Tap <strong>Continue Anonymously</strong>. No email, phone number, or password is needed.
+        </p>
+        <p class="boot-status">Loading CareerOS… If nothing appears, please enable JavaScript.</p>
+      </main>
+    </div>
+    <noscript>
+      <div class="boot-shell">
+        <p>
+          CareerOS is a free AI career companion for students and young people. Please enable
+          JavaScript and reload this page to continue.
+        </p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

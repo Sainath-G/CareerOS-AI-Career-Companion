@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Set VITE_BASE (for example "/CareerOS-AI-Career-Companion/") when deploying to GitHub Pages.
+    base: process.env.VITE_BASE || '/',
     plugins: [
       react(),
       tailwindcss(),

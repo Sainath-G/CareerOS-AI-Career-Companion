@@ -1,0 +1,6 @@
+{
+  "name": "CareerOS – AI Career Companion",
+  "description": "Free AI career companion for students and young people to discover career paths, follow roadmaps, build skills, create projects and find opportunities. No sign-up needed.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

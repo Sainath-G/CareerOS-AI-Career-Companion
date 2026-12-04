@@ -153,31 +153,31 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col justify-between p-4 sm:p-6">
+    <div className="min-h-screen w-full overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col justify-between p-4 sm:p-6">
       {/* Top Bar */}
-      <div className="max-w-5xl w-full mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--gold-soft-bg)] border border-[var(--border-gold)] flex items-center justify-center">
+      <div className="max-w-5xl w-full mx-auto flex items-center justify-between gap-2 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[var(--gold-soft-bg)] border border-[var(--border-gold)] flex items-center justify-center shrink-0">
             <GraduationCap className="w-5 h-5 text-[var(--gold-accent)]" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="font-display text-lg font-bold tracking-tight leading-none">
               Career<span className="text-[var(--gold-accent)]">OS</span>
             </div>
-            <div className="text-[11px] text-[var(--text-muted)] mt-1">
+            <div className="text-[11px] text-[var(--text-muted)] mt-1 truncate">
               {t(language, 'auth.tagline')}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="relative inline-flex items-center">
             <Globe className="w-3.5 h-3.5 text-[var(--gold-accent)] absolute left-3 pointer-events-none" />
             <select
               aria-label={t(language, 'auth.languageLabel')}
               value={language}
               onChange={(e) => onChangeLanguage(e.target.value as LanguageCode)}
-              className="h-10 pl-8 pr-7 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-gold)] focus:border-[var(--gold-accent)] focus:outline-none text-xs font-medium text-[var(--text-primary)] cursor-pointer"
+              className="h-10 max-w-[140px] sm:max-w-none pl-8 pr-7 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-gold)] focus:border-[var(--gold-accent)] focus:outline-none text-xs font-medium text-[var(--text-primary)] truncate cursor-pointer"
             >
               {SUPPORTED_LANGUAGES.map((langOpt) => (
                 <option key={langOpt.code} value={langOpt.code}>
@@ -191,7 +191,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle color theme"
-            className="glass-option btn-tap h-10 px-3.5 rounded-xl text-xs font-medium text-[var(--text-secondary)] inline-flex items-center gap-2 cursor-pointer"
+            className="glass-option btn-tap h-10 px-3 sm:px-3.5 rounded-xl text-xs font-medium text-[var(--text-secondary)] inline-flex items-center gap-2 cursor-pointer"
           >
             {theme === 'dark' ? (
               <>
@@ -209,9 +209,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       </div>
 
       {/* Main Auth Grid */}
-      <main className="max-w-5xl w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <main className="max-w-5xl w-full mx-auto my-6 sm:my-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center min-w-0">
         {/* Left Editorial Brand Value */}
-        <div className="lg:col-span-6 space-y-5">
+        <div className="lg:col-span-6 space-y-5 min-w-0">
           <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-[var(--text-primary)]">
             {t(language, 'auth.heroTitleStart')}{' '}
             <span className="text-[var(--gold-accent)]">{t(language, 'auth.heroTitleGold')}</span>
@@ -220,7 +220,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {t(language, 'auth.heroSubtitle')}
           </p>
 
-          <div className="grid grid-cols-2 gap-3 pt-2 max-w-lg">
+          <div className="grid grid-cols-2 gap-3 pt-1 max-w-lg">
             {[
               { title: 'Live Internet Feed', desc: 'Gov & private jobs, internships, news' },
               { title: 'Discover & Roadmap', desc: 'Beginner to advanced sequences' },
@@ -229,12 +229,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             ].map((item) => (
               <div
                 key={item.title}
-                className="surface-card rounded-xl p-3.5"
+                className="surface-card rounded-xl p-3.5 min-w-0"
               >
                 <div className="font-display text-xs font-semibold text-[var(--text-primary)]">
                   {item.title}
                 </div>
-                <div className="text-[11px] text-[var(--text-muted)] mt-1">{item.desc}</div>
+                <div className="text-[11px] text-[var(--text-muted)] mt-1 leading-relaxed">{item.desc}</div>
               </div>
             ))}
           </div>
@@ -246,8 +246,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         </div>
 
         {/* Right Auth Card */}
-        <div className="lg:col-span-6">
-          <div className="surface-card-gold rounded-2xl p-6 sm:p-8 max-w-md w-full mx-auto space-y-5">
+        <div className="lg:col-span-6 min-w-0">
+          <div className="surface-card-gold rounded-2xl p-5 sm:p-8 max-w-md w-full mx-auto space-y-5">
             {/* Inline Sign-In Language Picker */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -259,13 +259,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   {SUPPORTED_LANGUAGES.find((l) => l.code === language)?.nativeLabel}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {SUPPORTED_LANGUAGES.map((langOpt) => (
                   <button
                     key={langOpt.code}
                     type="button"
+                    aria-pressed={language === langOpt.code}
                     onClick={() => onChangeLanguage(langOpt.code)}
-                    className={`btn-tap px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`btn-tap px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                       language === langOpt.code
                         ? 'glass-option-active'
                         : 'glass-option text-[var(--text-secondary)]'
@@ -281,6 +282,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
               <button
                 type="button"
+                aria-pressed={mode === 'login'}
                 onClick={() => {
                   setMode('login');
                   clearFeedback();
@@ -295,6 +297,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </button>
               <button
                 type="button"
+                aria-pressed={mode === 'register'}
                 onClick={() => {
                   setMode('register');
                   clearFeedback();
@@ -328,14 +331,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {mode === 'login' && (
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                  <label
+                    htmlFor="auth-login-identifier"
+                    className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5"
+                  >
                     {t(language, 'auth.emailOrUser')}
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
+                      id="auth-login-identifier"
                       type="text"
                       required
+                      autoComplete="username"
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder="username or email@domain.com"
@@ -346,7 +354,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-[var(--text-secondary)]">
+                    <label
+                      htmlFor="auth-login-password"
+                      className="text-xs font-medium text-[var(--text-secondary)]"
+                    >
                       {t(language, 'auth.password')}
                     </label>
                     <button
@@ -361,10 +372,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     </button>
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
+                      id="auth-login-password"
                       type={showPassword ? 'text' : 'password'}
                       required
+                      autoComplete="current-password"
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
                       placeholder="••••••••"
@@ -374,7 +387,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer p-1"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -402,16 +415,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {mode === 'register' && (
               <form onSubmit={handleRegister} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                  <label
+                    htmlFor="auth-register-username"
+                    className="block text-xs font-medium text-[var(--text-secondary)] mb-1"
+                  >
                     {t(language, 'auth.username')}
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <User className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
+                      id="auth-register-username"
                       type="text"
                       required
                       minLength={3}
                       maxLength={32}
+                      autoComplete="username"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="Choose a display handle"
@@ -421,14 +439,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                  <label
+                    htmlFor="auth-register-email"
+                    className="block text-xs font-medium text-[var(--text-secondary)] mb-1"
+                  >
                     {t(language, 'auth.emailAddress')}
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
+                      id="auth-register-email"
                       type="email"
                       required
+                      autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@university.edu"
@@ -439,27 +462,47 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                    <label
+                      htmlFor="auth-register-password"
+                      className="block text-xs font-medium text-[var(--text-secondary)] mb-1"
+                    >
                       {t(language, 'auth.password')}
                     </label>
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      minLength={8}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Min 8 chars"
-                      className="w-full h-10 px-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] focus:border-[var(--gold-accent)] focus:outline-none text-sm text-[var(--text-primary)]"
-                    />
+                    <div className="relative">
+                      <input
+                        id="auth-register-password"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        minLength={8}
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Min 8 chars"
+                        className="w-full h-10 pl-3.5 pr-9 rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] focus:border-[var(--gold-accent)] focus:outline-none text-sm text-[var(--text-primary)]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer p-1"
+                      >
+                        {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                    <label
+                      htmlFor="auth-register-confirm"
+                      className="block text-xs font-medium text-[var(--text-secondary)] mb-1"
+                    >
                       {t(language, 'auth.confirmPassword')}
                     </label>
                     <input
+                      id="auth-register-confirm"
                       type={showPassword ? 'text' : 'password'}
                       required
                       minLength={8}
+                      autoComplete="new-password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repeat password"
@@ -469,16 +512,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                  <label
+                    htmlFor="auth-register-phone"
+                    className="block text-xs font-medium text-[var(--text-secondary)] mb-1"
+                  >
                     {t(language, 'auth.contactNumber')}{' '}
                     <span className="text-[var(--text-muted)]">
                       {t(language, 'auth.optionalPrivate')}
                     </span>
                   </label>
                   <div className="relative">
-                    <Phone className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Phone className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
+                      id="auth-register-phone"
                       type="tel"
+                      autoComplete="tel"
                       value={contactNumber}
                       onChange={(e) => setContactNumber(e.target.value)}
                       placeholder="+91 / +1 (optional)"
@@ -519,6 +567,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 <input
                   type="text"
                   required
+                  aria-label="Email or username"
+                  autoComplete="username"
                   value={recoveryId}
                   onChange={(e) => setRecoveryId(e.target.value)}
                   placeholder="Email or username"
@@ -553,7 +603,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 type="button"
                 disabled={loading}
                 onClick={handleGuest}
-                className="glass-option btn-tap w-full h-10 rounded-xl text-xs font-semibold text-[var(--text-primary)] inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="glass-option btn-tap w-full h-11 rounded-xl text-xs font-semibold text-[var(--text-primary)] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4 text-[var(--gold-accent)]" />
                 <span>{t(language, 'auth.continueAnonymously')}</span>
@@ -568,7 +618,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
       {/* Quiet Footer */}
       <footer className="max-w-5xl w-full mx-auto text-center text-xs text-[var(--text-muted)] py-2">
-        CareerOS · Built for students navigating engineering & tech careers
+        CareerOS · Built for students and young people finding their career path
       </footer>
     </div>
   );
